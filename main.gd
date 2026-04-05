@@ -1,0 +1,72 @@
+extends Node2D
+
+var score = 0
+var time_left = 30
+var game_over = false
+
+@onready var score_label = $UI/ScoreLabel
+@onready var time_label = $UI/TimeLabel
+@onready var game_over_label = $UI/GameOverLabel
+@onready var game_timer = $GameTimer
+@onready var spawn_timer = $SpawnTimer
+@onready var moles_container = $Moles
+
+var mole_scene = preload("res://Mole.tscn")
+var moles = []
+var markers = []
+
+func _ready():
+	# Collect marker nodes before instantiating to avoid modifying the child list we're iterating over
+	for child in moles_container.get_children():
+		if child is Marker2D:
+			markers.append(child)
+
+	# Instantiate moles at marker positions
+	for marker in markers:
+		var mole_instance = mole_scene.instantiate()
+		mole_instance.position = marker.position
+		moles_container.add_child(mole_instance)
+		# Connect signal
+		mole_instance.whacked.connect(_on_mole_whacked)
+		moles.append(mole_instance)
+		
+	update_ui()
+
+func _process(_delta):
+	if not game_over:
+		time_left = ceil(game_timer.time_left)
+		time_label.text = "Time: " + str(time_left)
+
+func _on_mole_whacked():
+	if not game_over:
+		score += 10
+		update_ui()
+
+func update_ui():
+	score_label.text = "Score: " + str(score)
+
+func _on_spawn_timer_timeout():
+	if not game_over and moles.size() > 0:
+		# Pick a random mole
+		var hidden_moles = []
+		for mole in moles:
+			if not mole.is_up:
+				hidden_moles.append(mole)
+		
+		if hidden_moles.size() > 0:
+			var random_index = randi() % hidden_moles.size()
+			var chosen_mole = hidden_moles[random_index]
+			chosen_mole.pop_up()
+			
+		# Randomize next spawn time a bit
+		spawn_timer.wait_time = randf_range(0.5, 1.5)
+		spawn_timer.start()
+
+func _on_game_timer_timeout():
+	game_over = true
+	spawn_timer.stop()
+	time_label.text = "Time: 0"
+	game_over_label.visible = true
+	# Hide all moles
+	for mole in moles:
+		mole.go_down()

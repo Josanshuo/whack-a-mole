@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3 uid="uid://bxn8m5j2v5lqr"]
+
+[ext_resource type="Script" path="res://mole.gd" id="1_xabc1"]
+[ext_resource type="Texture2D" path="res://assets/hole.png" id="2_yabc2"]
+[ext_resource type="Texture2D" path="res://assets/mole.png" id="3_zabc3"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bx2"]
+size = Vector2(120, 120)
+
+[node name="MoleArea" type="Area2D"]
+script = ExtResource("1_xabc1")
+
+[node name="HoleSprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_yabc2")
+scale = Vector2(0.3, 0.3)
+
+[node name="MoleSprite" type="Sprite2D" parent="."]
+position = Vector2(0, -30)
+texture = ExtResource("3_zabc3")
+scale = Vector2(0.25, 0.25)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -30)
+shape = SubResource("RectangleShape2D_bx2")
+
+[node name="Timer" type="Timer" parent="."]
+one_shot = true
+
+[connection signal="input_event" from="." to="." method="_on_input_event"]
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
