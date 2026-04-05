@@ -60,7 +60,9 @@ func _check_hits():
 	var hit_pos = head_marker.global_position
 	for mole in moles:
 		if mole.is_up:
-			if hit_pos.distance_to(mole.global_position) < 60.0:
+			var local_hit = mole.to_local(hit_pos)
+			# Rect2(x, y, width, height) expanding upwards to cover the head/hat and horizontally to cover the body
+			if Rect2(-80, -140, 160, 170).has_point(local_hit):
 				mole.hit()
 				break
 
