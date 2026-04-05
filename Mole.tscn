@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://bxn8m5j2v5lqr"]
+[gd_scene load_steps=8 format=3 uid="uid://bxn8m5j2v5lqr"]
 
 [ext_resource type="Script" path="res://mole.gd" id="1_xabc1"]
 [ext_resource type="Texture2D" path="res://assets/hole.png" id="2_yabc2"]
@@ -30,6 +30,17 @@ shader_parameter/clip_y = 0.68
 shader_parameter/curve_amount = 0.12
 shader_parameter/shift_y = 1.0
 
+[sub_resource type="SpriteFrames" id="SpriteFrames_mole_anim"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_zabc3")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bx2"]
 size = Vector2(120, 120)
 
@@ -40,11 +51,12 @@ script = ExtResource("1_xabc1")
 texture = ExtResource("2_yabc2")
 scale = Vector2(0.3, 0.3)
 
-[node name="MoleSprite" type="Sprite2D" parent="."]
+[node name="MoleSprite" type="AnimatedSprite2D" parent="."]
 material = SubResource("ShaderMaterial_mole")
 position = Vector2(0, -15)
-texture = ExtResource("3_zabc3")
 scale = Vector2(0.25, 0.25)
+sprite_frames = SubResource("SpriteFrames_mole_anim")
+autoplay = "default"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -30)
