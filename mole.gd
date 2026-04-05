@@ -8,6 +8,14 @@ signal whacked
 
 var is_up = false
 var tween : Tween
+var cooldown_until = 0
+
+func can_spawn() -> bool:
+	if is_up:
+		return false
+	if Time.get_ticks_msec() < cooldown_until:
+		return false
+	return true
 
 func _ready():
 	# Make the material unique so each mole animates independently
@@ -52,6 +60,7 @@ func _on_timer_timeout():
 func hit():
 	if is_up:
 		is_up = false
+		cooldown_until = Time.get_ticks_msec() + 2500
 		emit_signal("whacked")
 		
 		if tween:

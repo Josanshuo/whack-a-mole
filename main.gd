@@ -79,7 +79,7 @@ func _on_spawn_timer_timeout():
 		# Pick a random mole
 		var hidden_moles = []
 		for mole in moles:
-			if not mole.is_up:
+			if mole.can_spawn():
 				hidden_moles.append(mole)
 		
 		if hidden_moles.size() > 0:
