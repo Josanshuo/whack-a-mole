@@ -1,8 +1,8 @@
 [gd_scene load_steps=5 format=3 uid="uid://bxn8m5j2v5lqr"]
 
 [ext_resource type="Script" path="res://mole.gd" id="1_xabc1"]
-[ext_resource type="Texture2D" path="res://assets/hole.png" id="2_yabc2"]
-[ext_resource type="Texture2D" path="res://assets/mole.png" id="3_zabc3"]
+[ext_resource type="Texture2D" path="res://assets/hole.jpg" id="2_yabc2"]
+[ext_resource type="Texture2D" path="res://assets/mole.jpg" id="3_zabc3"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bx2"]
 size = Vector2(120, 120)

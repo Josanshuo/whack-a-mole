@@ -12,13 +12,17 @@ config_version=5
 
 config/name="Whack-A-Mole"
 run/main_scene="res://Main.tscn"
-config/features=PackedStringArray("4.6.1", "GL Compatibility")
-config/icon="res://assets/mole.png"
+config/features=PackedStringArray("4.6", "4.6.1", "GL Compatibility")
+config/icon="res://assets/mole.jpg"
 
 [display]
 
 window/size/viewport_width=800
 window/size/viewport_height=600
+
+[dotnet]
+
+project/assembly_name="Whack-A-Mole"
 
 [rendering]
 
