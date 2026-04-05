@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3 uid="uid://c3xy1z"]
+[gd_scene load_steps=4 format=3 uid="uid://c3xy1z"]
 
 [ext_resource type="Script" path="res://main.gd" id="1_mmain"]
 [ext_resource type="Texture2D" path="res://assets/background.png" id="2_mbg"]
+[ext_resource type="Texture2D" path="res://assets/hammer.png" id="3_hammer"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_mmain")
@@ -78,6 +79,13 @@ theme_override_font_sizes/font_size = 64
 text = "GAME OVER!"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="HammerSprite" type="Sprite2D" parent="UI"]
+texture = ExtResource("3_hammer")
+offset = Vector2(30, -30)
+
+[node name="HeadMarker" type="Marker2D" parent="UI/HammerSprite"]
+position = Vector2(60, -60)
 
 [node name="SpawnTimer" type="Timer" parent="."]
 wait_time = 1.2

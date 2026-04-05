@@ -50,8 +50,7 @@ func go_down(hit = false):
 func _on_timer_timeout():
 	go_down(false)
 
-func _on_input_event(viewport, event, shape_idx):
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if is_up:
-			emit_signal("whacked")
-			go_down(true)
+func hit():
+	if is_up:
+		emit_signal("whacked")
+		go_down(true)

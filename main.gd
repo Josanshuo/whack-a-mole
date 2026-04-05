@@ -10,12 +10,16 @@ var game_over = false
 @onready var game_timer = $GameTimer
 @onready var spawn_timer = $SpawnTimer
 @onready var moles_container = $Moles
+@onready var hammer_sprite = $UI/HammerSprite
+@onready var head_marker = $UI/HammerSprite/HeadMarker
 
 var mole_scene = preload("res://Mole.tscn")
 var moles = []
 var markers = []
+var striking = false
 
 func _ready():
+	Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
 	# Collect marker nodes before instantiating to avoid modifying the child list we're iterating over
 	for child in moles_container.get_children():
 		if child is Marker2D:
@@ -33,9 +37,32 @@ func _ready():
 	update_ui()
 
 func _process(_delta):
+	hammer_sprite.global_position = get_global_mouse_position()
 	if not game_over:
 		time_left = ceil(game_timer.time_left)
 		time_label.text = "Time: " + str(time_left)
+
+func _input(event):
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if not striking:
+			striking = true
+			var tween = create_tween()
+			tween.tween_property(hammer_sprite, "rotation_degrees", -45.0, 0.05).set_ease(Tween.EASE_IN)
+			tween.parallel().tween_property(hammer_sprite, "scale", Vector2(0.85, 0.85), 0.05).set_ease(Tween.EASE_IN)
+			
+			tween.tween_callback(_check_hits)
+			
+			tween.tween_property(hammer_sprite, "rotation_degrees", 0.0, 0.1).set_ease(Tween.EASE_OUT).set_delay(0.05)
+			tween.parallel().tween_property(hammer_sprite, "scale", Vector2(1.0, 1.0), 0.1).set_ease(Tween.EASE_OUT).set_delay(0.05)
+			tween.finished.connect(func(): striking = false)
+
+func _check_hits():
+	var hit_pos = head_marker.global_position
+	for mole in moles:
+		if mole.is_up:
+			if hit_pos.distance_to(mole.global_position) < 60.0:
+				mole.hit()
+				break
 
 func _on_mole_whacked():
 	if not game_over:
