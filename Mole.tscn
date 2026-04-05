@@ -6,21 +6,29 @@
 
 [sub_resource type="Shader" id="Shader_mole_clip"]
 code = "shader_type canvas_item;
-uniform float clip_y : hint_range(0.0, 1.0) = 0.50;
-uniform float curve_amount : hint_range(0.0, 0.5) = 0.15;
+uniform float clip_y : hint_range(0.0, 1.0) = 0.68;
+uniform float curve_amount : hint_range(0.0, 0.5) = 0.12;
+uniform float shift_y : hint_range(-1.0, 1.0) = 0.0;
 void fragment() {
-	vec4 col = texture(TEXTURE, UV);
 	float curve = sin(UV.x * 3.14159265) * curve_amount;
 	if (UV.y > clip_y + curve) {
-		col.a = 0.0;
+		COLOR.a = 0.0;
+	} else {
+		vec2 shifted_uv = UV;
+		shifted_uv.y -= shift_y;
+		if (shifted_uv.y < 0.0 || shifted_uv.y > 1.0) {
+			COLOR.a = 0.0;
+		} else {
+			COLOR = texture(TEXTURE, shifted_uv);
+		}
 	}
-	COLOR = col;
 }"
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mole"]
 shader = SubResource("Shader_mole_clip")
 shader_parameter/clip_y = 0.68
 shader_parameter/curve_amount = 0.12
+shader_parameter/shift_y = 1.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bx2"]
 size = Vector2(120, 120)
