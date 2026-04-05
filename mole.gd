@@ -34,23 +34,37 @@ func pop_up():
 		timer.wait_time = randf_range(0.5, 1.5) + 0.3
 		timer.start()
 
-func go_down(hit = false):
+func go_down():
 	if is_up:
 		is_up = false
-		collision.disabled = true
+		# collision isn't strict anymore since we dropped area checking, but good for state tracking
 		
 		if tween:
 			tween.kill()
 		tween = create_tween()
 		
-		# Animate going back down (faster if hit)
-		var duration = 0.1 if hit else 0.3
-		tween.tween_property(mole_sprite.material, "shader_parameter/shift_y", 1.0, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		# Animate gently going back down normally
+		tween.tween_property(mole_sprite.material, "shader_parameter/shift_y", 1.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 func _on_timer_timeout():
-	go_down(false)
+	go_down()
 
 func hit():
 	if is_up:
+		is_up = false
 		emit_signal("whacked")
-		go_down(true)
+		
+		if tween:
+			tween.kill()
+		tween = create_tween()
+		
+		# INSTANT HIT STATUS: Flash red and squash down like a hammered cartoon
+		mole_sprite.modulate = Color(1.0, 0.4, 0.4)
+		tween.tween_property(mole_sprite, "scale", Vector2(0.3, 0.15), 0.05).set_ease(Tween.EASE_OUT)
+		
+		# Linger slightly, then retreat very quickly and fade back to normal color
+		tween.tween_property(mole_sprite.material, "shader_parameter/shift_y", 1.0, 0.1).set_delay(0.1).set_trans(Tween.TRANS_SINE)
+		tween.parallel().tween_property(mole_sprite, "modulate", Color.WHITE, 0.1).set_delay(0.1)
+		
+		# Restore proper scale while it's hidden under the hole
+		tween.tween_callback(func(): mole_sprite.scale = Vector2(0.25, 0.25))
