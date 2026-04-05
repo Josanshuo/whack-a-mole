@@ -13,7 +13,7 @@ config_version=5
 config/name="Whack-A-Mole"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.6", "4.6.1", "GL Compatibility")
-config/icon="res://assets/mole.jpg"
+config/icon="res://assets/mole.png"
 
 [display]
 
