@@ -1,5 +1,7 @@
 extends Node2D
 
+static var high_score = 0
+
 var score = 0
 var time_left = 30
 var game_over = false
@@ -18,6 +20,7 @@ var moles = []
 var markers = []
 var striking = false
 var replay_button: Button
+var high_score_label: Label
 
 func _ready():
 	Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
@@ -35,13 +38,22 @@ func _ready():
 		mole_instance.whacked.connect(_on_mole_whacked)
 		moles.append(mole_instance)
 		
+	# Create high score label dynamically
+	high_score_label = Label.new()
+	high_score_label.add_theme_font_size_override("font_size", 32)
+	high_score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	high_score_label.size = Vector2(400, 50)
+	var vp_size = get_viewport_rect().size
+	high_score_label.position = Vector2(vp_size.x / 2.0 - 200, vp_size.y / 2.0 + 40)
+	high_score_label.visible = false
+	$UI.add_child(high_score_label)
+	
 	# Create replay button dynamically
 	replay_button = Button.new()
 	replay_button.text = "PLAY AGAIN"
 	replay_button.add_theme_font_size_override("font_size", 48)
 	replay_button.size = Vector2(300, 80)
-	var vp_size = get_viewport_rect().size
-	replay_button.position = Vector2(vp_size.x / 2.0 - 150, vp_size.y / 2.0 + 50)
+	replay_button.position = Vector2(vp_size.x / 2.0 - 150, vp_size.y / 2.0 + 100)
 	replay_button.visible = false
 	replay_button.pressed.connect(_on_replay_pressed)
 	$UI.add_child(replay_button)
@@ -111,6 +123,12 @@ func _on_game_timer_timeout():
 	spawn_timer.stop()
 	time_label.text = "Time: 0"
 	game_over_label.visible = true
+	
+	if score > high_score:
+		high_score = score
+		
+	high_score_label.text = "High Score: " + str(high_score)
+	high_score_label.visible = true
 	
 	# Show replay button and restore native mouse pointer
 	replay_button.visible = true
