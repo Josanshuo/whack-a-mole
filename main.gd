@@ -3,8 +3,9 @@ extends Node2D
 static var high_score = 0
 
 var score = 0
-var time_left = 30
+var time_left = 15.0
 var game_over = false
+var display_time_multiplier = 1.0
 
 @onready var score_label = $UI/ScoreLabel
 @onready var time_label = $UI/TimeLabel
@@ -23,6 +24,7 @@ var replay_button: Button
 var high_score_label: Label
 
 func _ready():
+	game_timer.stop()
 	Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
 	# Collect marker nodes before instantiating to avoid modifying the child list we're iterating over
 	for child in moles_container.get_children():
@@ -63,11 +65,14 @@ func _ready():
 func _on_replay_pressed():
 	get_tree().reload_current_scene()
 
-func _process(_delta):
+func _process(delta):
 	hammer_sprite.global_position = get_global_mouse_position()
 	if not game_over:
-		time_left = ceil(game_timer.time_left)
-		time_label.text = "Time: " + str(time_left)
+		time_left -= delta
+		if time_left <= 0:
+			time_left = 0
+			_on_game_timer_timeout()
+		time_label.text = "Time: %.1f" % time_left
 
 func _input(event):
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -96,6 +101,10 @@ func _check_hits():
 func _on_mole_whacked():
 	if not game_over:
 		score += 10
+		time_left = min(time_left + 1.0, 15.0)
+		display_time_multiplier *= 0.95
+		for mole in moles:
+			mole.display_time_multiplier = display_time_multiplier
 		update_ui()
 
 func update_ui():
@@ -121,7 +130,7 @@ func _on_spawn_timer_timeout():
 func _on_game_timer_timeout():
 	game_over = true
 	spawn_timer.stop()
-	time_label.text = "Time: 0"
+	time_label.text = "Time: 0.0"
 	game_over_label.visible = true
 	
 	if score > high_score:

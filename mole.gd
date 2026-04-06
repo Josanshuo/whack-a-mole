@@ -12,6 +12,7 @@ var cooldown_until = 0
 
 static var frames_loaded = false
 var current_style = 0
+var display_time_multiplier = 1.0
 
 func can_spawn() -> bool:
 	if is_up:
@@ -63,7 +64,7 @@ func pop_up():
 		tween.tween_property(mole_sprite.material, "shader_parameter/shift_y", 0.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		
 		# Stay up for a random time (including animation time)
-		timer.wait_time = randf_range(0.5, 1.5) + 0.3
+		timer.wait_time = (randf_range(0.5, 1.5) + 0.3) * display_time_multiplier
 		timer.start()
 
 func go_down():
