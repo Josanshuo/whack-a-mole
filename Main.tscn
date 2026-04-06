@@ -1,48 +1,48 @@
-[gd_scene load_steps=4 format=3 uid="uid://c3xy1z"]
+[gd_scene format=3 uid="uid://c3xy10"]
 
-[ext_resource type="Script" path="res://main.gd" id="1_mmain"]
-[ext_resource type="Texture2D" path="res://assets/background.png" id="2_mbg"]
-[ext_resource type="Texture2D" path="res://assets/hammer.png" id="3_hammer"]
+[ext_resource type="Script" uid="uid://egqi2hsogmom" path="res://main.gd" id="1_mmain"]
+[ext_resource type="Texture2D" uid="uid://dhone1r5wp8fh" path="res://assets/background.png" id="2_mbg"]
+[ext_resource type="Texture2D" uid="uid://d2qxbr054x0cn" path="res://assets/hammer.png" id="3_hammer"]
 
-[node name="Main" type="Node2D"]
+[node name="Main" type="Node2D" unique_id=151302514]
 script = ExtResource("1_mmain")
 
-[node name="Background" type="Sprite2D" parent="."]
+[node name="Background" type="Sprite2D" parent="." unique_id=1652130843]
 position = Vector2(400, 300)
 texture = ExtResource("2_mbg")
 
-[node name="Moles" type="Node2D" parent="."]
+[node name="Moles" type="Node2D" parent="." unique_id=1931010773]
 
-[node name="Position2D" type="Marker2D" parent="Moles"]
+[node name="Position2D" type="Marker2D" parent="Moles" unique_id=2039692766]
 position = Vector2(200, 180)
 
-[node name="Position2D2" type="Marker2D" parent="Moles"]
+[node name="Position2D2" type="Marker2D" parent="Moles" unique_id=125904258]
 position = Vector2(400, 180)
 
-[node name="Position2D3" type="Marker2D" parent="Moles"]
+[node name="Position2D3" type="Marker2D" parent="Moles" unique_id=1209746991]
 position = Vector2(600, 180)
 
-[node name="Position2D4" type="Marker2D" parent="Moles"]
+[node name="Position2D4" type="Marker2D" parent="Moles" unique_id=1372946538]
 position = Vector2(200, 350)
 
-[node name="Position2D5" type="Marker2D" parent="Moles"]
+[node name="Position2D5" type="Marker2D" parent="Moles" unique_id=693737995]
 position = Vector2(400, 350)
 
-[node name="Position2D6" type="Marker2D" parent="Moles"]
+[node name="Position2D6" type="Marker2D" parent="Moles" unique_id=1054113894]
 position = Vector2(600, 350)
 
-[node name="Position2D7" type="Marker2D" parent="Moles"]
+[node name="Position2D7" type="Marker2D" parent="Moles" unique_id=850008895]
 position = Vector2(200, 520)
 
-[node name="Position2D8" type="Marker2D" parent="Moles"]
+[node name="Position2D8" type="Marker2D" parent="Moles" unique_id=616825307]
 position = Vector2(400, 520)
 
-[node name="Position2D9" type="Marker2D" parent="Moles"]
+[node name="Position2D9" type="Marker2D" parent="Moles" unique_id=175101042]
 position = Vector2(600, 520)
 
-[node name="UI" type="CanvasLayer" parent="."]
+[node name="UI" type="CanvasLayer" parent="." unique_id=906470234]
 
-[node name="ScoreLabel" type="Label" parent="UI"]
+[node name="ScoreLabel" type="Label" parent="UI" unique_id=1229937185]
 offset_left = 20.0
 offset_top = 20.0
 offset_right = 120.0
@@ -53,7 +53,7 @@ theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 32
 text = "Score: 0"
 
-[node name="TimeLabel" type="Label" parent="UI"]
+[node name="TimeLabel" type="Label" parent="UI" unique_id=2020937864]
 offset_left = 600.0
 offset_top = 20.0
 offset_right = 780.0
@@ -65,7 +65,7 @@ theme_override_font_sizes/font_size = 32
 text = "Time: 30"
 horizontal_alignment = 2
 
-[node name="GameOverLabel" type="Label" parent="UI"]
+[node name="GameOverLabel" type="Label" parent="UI" unique_id=991297194]
 visible = false
 anchors_preset = 15
 anchor_right = 1.0
@@ -80,19 +80,19 @@ text = "GAME OVER!"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="HammerSprite" type="Sprite2D" parent="UI"]
+[node name="HammerSprite" type="Sprite2D" parent="UI" unique_id=612354644]
 texture = ExtResource("3_hammer")
 offset = Vector2(30, -30)
 
-[node name="HeadMarker" type="Marker2D" parent="UI/HammerSprite"]
+[node name="HeadMarker" type="Marker2D" parent="UI/HammerSprite" unique_id=46911993]
 position = Vector2(60, -60)
 
-[node name="SpawnTimer" type="Timer" parent="."]
+[node name="SpawnTimer" type="Timer" parent="." unique_id=421476012]
 wait_time = 1.2
 autostart = true
 
-[node name="GameTimer" type="Timer" parent="."]
-wait_time = 30.0
+[node name="GameTimer" type="Timer" parent="." unique_id=1749611385]
+wait_time = 15.0
 one_shot = true
 autostart = true
 
