@@ -17,6 +17,7 @@ var mole_scene = preload("res://Mole.tscn")
 var moles = []
 var markers = []
 var striking = false
+var replay_button: Button
 
 func _ready():
 	Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
@@ -34,7 +35,21 @@ func _ready():
 		mole_instance.whacked.connect(_on_mole_whacked)
 		moles.append(mole_instance)
 		
+	# Create replay button dynamically
+	replay_button = Button.new()
+	replay_button.text = "PLAY AGAIN"
+	replay_button.add_theme_font_size_override("font_size", 48)
+	replay_button.size = Vector2(300, 80)
+	var vp_size = get_viewport_rect().size
+	replay_button.position = Vector2(vp_size.x / 2.0 - 150, vp_size.y / 2.0 + 50)
+	replay_button.visible = false
+	replay_button.pressed.connect(_on_replay_pressed)
+	$UI.add_child(replay_button)
+		
 	update_ui()
+
+func _on_replay_pressed():
+	get_tree().reload_current_scene()
 
 func _process(_delta):
 	hammer_sprite.global_position = get_global_mouse_position()
@@ -96,6 +111,12 @@ func _on_game_timer_timeout():
 	spawn_timer.stop()
 	time_label.text = "Time: 0"
 	game_over_label.visible = true
+	
+	# Show replay button and restore native mouse pointer
+	replay_button.visible = true
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	hammer_sprite.visible = false
+	
 	# Hide all moles
 	for mole in moles:
 		mole.go_down()
