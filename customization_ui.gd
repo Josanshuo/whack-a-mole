@@ -178,30 +178,40 @@ func _apply_all():
 	
 	for idx in range(10):
 		var data = slot_data[idx]
-		if data["normal"] != "":
+		if data["normal"] != "" or data["dizzy"] != "":
 			changes_made = true
-			var norm_img = Image.load_from_file(data["normal"])
-			if norm_img != null:
-				norm_img.convert(Image.FORMAT_RGBA8)
-				var aligned_norm = _align_image(norm_img)
-				var norm_tex = ImageTexture.create_from_image(aligned_norm)
-				sprite_frames.set_frame("default_" + str(idx), 0, norm_tex)
+			
+			var aligned_norm: Image
+			var norm_img: Image
+			
+			if data["normal"] != "":
+				norm_img = Image.load_from_file(data["normal"])
+				if norm_img != null:
+					norm_img.convert(Image.FORMAT_RGBA8)
+					aligned_norm = _align_image(norm_img)
+					var norm_tex = ImageTexture.create_from_image(aligned_norm)
+					sprite_frames.set_frame("default_" + str(idx), 0, norm_tex)
 				
-				var aligned_dizzy: Image
-				if data["auto"]:
+			var aligned_dizzy: Image
+			if data["auto"]:
+				if norm_img == null:
+					var existing_tex = sprite_frames.get_frame_texture("default_" + str(idx), 0)
+					if existing_tex != null:
+						norm_img = existing_tex.get_image()
+				if norm_img != null:
 					aligned_dizzy = await _generate_dizzy_native(norm_img)
-				else:
-					if data["dizzy"] != "":
-						var diz_img = Image.load_from_file(data["dizzy"])
-						if diz_img != null:
-							diz_img.convert(Image.FORMAT_RGBA8)
-							aligned_dizzy = _align_image(diz_img)
-					else:
-						aligned_dizzy = aligned_norm # fallback if they forgot to provide dizzy
-						
-				if aligned_dizzy != null:
-					var dizzy_tex = ImageTexture.create_from_image(aligned_dizzy)
-					sprite_frames.set_frame("dizzy_" + str(idx), 0, dizzy_tex)
+			else:
+				if data["dizzy"] != "":
+					var diz_img = Image.load_from_file(data["dizzy"])
+					if diz_img != null:
+						diz_img.convert(Image.FORMAT_RGBA8)
+						aligned_dizzy = _align_image(diz_img)
+				elif aligned_norm != null:
+					aligned_dizzy = aligned_norm # fallback if they forgot to provide dizzy but provided normal
+					
+			if aligned_dizzy != null:
+				var dizzy_tex = ImageTexture.create_from_image(aligned_dizzy)
+				sprite_frames.set_frame("dizzy_" + str(idx), 0, dizzy_tex)
 						
 	if changes_made:
 		print("Restarting game manually to reflect new memory textures.")
