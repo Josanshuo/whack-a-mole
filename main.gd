@@ -25,6 +25,7 @@ var high_score_label: Label
 var countdown_label: Label
 var is_counting_down = true
 var customization_ui: CanvasLayer
+var sequence_tween: Tween
 
 func _ready():
 	game_timer.stop()
@@ -86,16 +87,19 @@ func _ready():
 	_start_countdown_sequence()
 
 func _start_countdown_sequence():
-	var tween = create_tween()
-	tween.tween_callback(func(): _show_countdown_text("3"))
-	tween.tween_interval(1.0)
-	tween.tween_callback(func(): _show_countdown_text("2"))
-	tween.tween_interval(1.0)
-	tween.tween_callback(func(): _show_countdown_text("1"))
-	tween.tween_interval(1.0)
-	tween.tween_callback(func(): _show_countdown_text("GO!"))
-	tween.tween_interval(0.8)
-	tween.tween_callback(_on_countdown_finished)
+	if sequence_tween:
+		sequence_tween.kill()
+	
+	sequence_tween = create_tween()
+	sequence_tween.tween_callback(func(): _show_countdown_text("3"))
+	sequence_tween.tween_interval(1.0)
+	sequence_tween.tween_callback(func(): _show_countdown_text("2"))
+	sequence_tween.tween_interval(1.0)
+	sequence_tween.tween_callback(func(): _show_countdown_text("1"))
+	sequence_tween.tween_interval(1.0)
+	sequence_tween.tween_callback(func(): _show_countdown_text("GO!"))
+	sequence_tween.tween_interval(0.8)
+	sequence_tween.tween_callback(_on_countdown_finished)
 
 func _show_countdown_text(text: String):
 	countdown_label.text = text
@@ -113,6 +117,7 @@ func restart_game():
 	high_score_label.visible = false
 	replay_button.visible = false
 	game_over_label.visible = false
+	countdown_label.visible = true
 	time_label.text = "Time: 15.0"
 	spawn_timer.stop()
 	game_timer.stop()
