@@ -22,9 +22,12 @@ var markers = []
 var striking = false
 var replay_button: Button
 var high_score_label: Label
+var countdown_label: Label
+var is_counting_down = true
 
 func _ready():
 	game_timer.stop()
+	spawn_timer.stop()
 	Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
 	# Collect marker nodes before instantiating to avoid modifying the child list we're iterating over
 	for child in moles_container.get_children():
@@ -60,14 +63,50 @@ func _ready():
 	replay_button.pressed.connect(_on_replay_pressed)
 	$UI.add_child(replay_button)
 		
+	countdown_label = Label.new()
+	countdown_label.add_theme_font_size_override("font_size", 120)
+	countdown_label.add_theme_color_override("font_color", Color(1, 0.8, 0.2))
+	countdown_label.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	countdown_label.add_theme_constant_override("outline_size", 15)
+	countdown_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	countdown_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	countdown_label.size = vp_size
+	countdown_label.position = Vector2.ZERO
+	countdown_label.pivot_offset = vp_size / 2.0
+	$UI.add_child(countdown_label)
+		
 	update_ui()
+	_start_countdown_sequence()
+
+func _start_countdown_sequence():
+	var tween = create_tween()
+	tween.tween_callback(func(): _show_countdown_text("3"))
+	tween.tween_interval(1.0)
+	tween.tween_callback(func(): _show_countdown_text("2"))
+	tween.tween_interval(1.0)
+	tween.tween_callback(func(): _show_countdown_text("1"))
+	tween.tween_interval(1.0)
+	tween.tween_callback(func(): _show_countdown_text("GO!"))
+	tween.tween_interval(0.8)
+	tween.tween_callback(_on_countdown_finished)
+
+func _show_countdown_text(text: String):
+	countdown_label.text = text
+	countdown_label.scale = Vector2(0.5, 0.5)
+	var tween = create_tween()
+	tween.tween_property(countdown_label, "scale", Vector2(1.2, 1.2), 0.5).set_trans(Tween.TRANS_SPRING).set_ease(Tween.EASE_OUT)
+
+func _on_countdown_finished():
+	countdown_label.visible = false
+	is_counting_down = false
+	spawn_timer.start()
 
 func _on_replay_pressed():
 	get_tree().reload_current_scene()
 
 func _process(delta):
 	hammer_sprite.global_position = get_global_mouse_position()
-	if not game_over:
+	if not game_over and not is_counting_down:
 		time_left -= delta
 		if time_left <= 0:
 			time_left = 0
@@ -75,6 +114,8 @@ func _process(delta):
 		time_label.text = "Time: %.1f" % time_left
 
 func _input(event):
+	if is_counting_down:
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if not striking:
 			striking = true
