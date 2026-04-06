@@ -20,6 +20,7 @@ func can_spawn() -> bool:
 func _ready():
 	# Make the material unique so each mole animates independently
 	mole_sprite.material = mole_sprite.material.duplicate()
+	mole_sprite.play("default")
 	# Hide the mole initially by pushing its texture down below the cut line
 	mole_sprite.material.set_shader_parameter("shift_y", 1.0)
 	collision.disabled = true
@@ -33,6 +34,7 @@ func pop_up():
 			tween.kill()
 		tween = create_tween()
 		
+		mole_sprite.play("default")
 		# Animate popping out
 		mole_sprite.material.set_shader_parameter("shift_y", 1.0)
 		# TRANS_BACK provides a fun bouncy cartoon pop-up effect
@@ -67,13 +69,15 @@ func hit():
 			tween.kill()
 		tween = create_tween()
 		
+		mole_sprite.play("dizzy")
+		
 		# INSTANT HIT STATUS: Flash red and squash down like a hammered cartoon
 		mole_sprite.modulate = Color(1.0, 0.4, 0.4)
 		tween.tween_property(mole_sprite, "scale", Vector2(0.3, 0.15), 0.05).set_ease(Tween.EASE_OUT)
 		
-		# Linger slightly, then retreat very quickly and fade back to normal color
-		tween.tween_property(mole_sprite.material, "shader_parameter/shift_y", 1.0, 0.1).set_delay(0.1).set_trans(Tween.TRANS_SINE)
-		tween.parallel().tween_property(mole_sprite, "modulate", Color.WHITE, 0.1).set_delay(0.1)
+		# Bounce back up slightly to show dizzy frame clearly
+		tween.tween_property(mole_sprite, "scale", Vector2(0.25, 0.25), 0.1).set_ease(Tween.EASE_IN_OUT)
 		
-		# Restore proper scale while it's hidden under the hole
-		tween.tween_callback(func(): mole_sprite.scale = Vector2(0.25, 0.25))
+		# Linger dizzy style for half a second, then retreat very quickly
+		tween.tween_property(mole_sprite.material, "shader_parameter/shift_y", 1.0, 0.15).set_delay(0.4).set_trans(Tween.TRANS_SINE)
+		tween.parallel().tween_property(mole_sprite, "modulate", Color.WHITE, 0.1).set_delay(0.4)
