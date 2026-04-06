@@ -24,6 +24,7 @@ var replay_button: Button
 var high_score_label: Label
 var countdown_label: Label
 var is_counting_down = true
+var customization_ui: CanvasLayer
 
 func _ready():
 	game_timer.stop()
@@ -75,6 +76,12 @@ func _ready():
 	countdown_label.pivot_offset = vp_size / 2.0
 	$UI.add_child(countdown_label)
 		
+	# Instantiate Customization UI
+	var ui_script = load("res://customization_ui.gd")
+	if ui_script:
+		customization_ui = ui_script.new()
+		add_child(customization_ui)
+		
 	update_ui()
 	_start_countdown_sequence()
 
@@ -95,6 +102,27 @@ func _show_countdown_text(text: String):
 	countdown_label.scale = Vector2(0.5, 0.5)
 	var tween = create_tween()
 	tween.tween_property(countdown_label, "scale", Vector2(1.2, 1.2), 0.5).set_trans(Tween.TRANS_SPRING).set_ease(Tween.EASE_OUT)
+
+func restart_game():
+	score = 0
+	time_left = 15.0
+	game_over = false
+	display_time_multiplier = 1.0
+	is_counting_down = true
+	
+	high_score_label.visible = false
+	replay_button.visible = false
+	game_over_label.visible = false
+	time_label.text = "Time: 15.0"
+	spawn_timer.stop()
+	game_timer.stop()
+	
+	for mole in moles:
+		mole.go_down()
+		mole.display_time_multiplier = display_time_multiplier
+		
+	update_ui()
+	_start_countdown_sequence()
 
 func _on_countdown_finished():
 	countdown_label.visible = false
