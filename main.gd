@@ -26,11 +26,19 @@ var countdown_label: Label
 var is_counting_down = true
 var customization_ui: CanvasLayer
 var sequence_tween: Tween
+var is_mobile = false
 
 func _ready():
 	game_timer.stop()
 	spawn_timer.stop()
-	Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
+	
+	is_mobile = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
+	if is_mobile:
+		hammer_sprite.visible = false
+		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	else:
+		Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
+		
 	# Collect marker nodes before instantiating to avoid modifying the child list we're iterating over
 	for child in moles_container.get_children():
 		if child is Marker2D:
@@ -138,7 +146,8 @@ func _on_replay_pressed():
 	get_tree().reload_current_scene()
 
 func _process(delta):
-	hammer_sprite.global_position = get_global_mouse_position()
+	if not is_mobile:
+		hammer_sprite.global_position = get_global_mouse_position()
 	if not game_over and not is_counting_down:
 		time_left -= delta
 		if time_left <= 0:
@@ -149,21 +158,29 @@ func _process(delta):
 func _input(event):
 	if is_counting_down:
 		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		
+	var is_click = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+	var is_touch = event is InputEventScreenTouch and event.pressed
+	
+	if is_click or is_touch:
 		if not striking:
 			striking = true
-			var tween = create_tween()
-			tween.tween_property(hammer_sprite, "rotation_degrees", -45.0, 0.05).set_ease(Tween.EASE_IN)
-			tween.parallel().tween_property(hammer_sprite, "scale", Vector2(0.85, 0.85), 0.05).set_ease(Tween.EASE_IN)
 			
-			tween.tween_callback(_check_hits)
-			
-			tween.tween_property(hammer_sprite, "rotation_degrees", 0.0, 0.1).set_ease(Tween.EASE_OUT).set_delay(0.05)
-			tween.parallel().tween_property(hammer_sprite, "scale", Vector2(1.0, 1.0), 0.1).set_ease(Tween.EASE_OUT).set_delay(0.05)
-			tween.finished.connect(func(): striking = false)
+			if is_mobile:
+				_check_hits(get_global_mouse_position())
+				get_tree().create_timer(0.15).timeout.connect(func(): striking = false)
+			else:
+				var tween = create_tween()
+				tween.tween_property(hammer_sprite, "rotation_degrees", -45.0, 0.05).set_ease(Tween.EASE_IN)
+				tween.parallel().tween_property(hammer_sprite, "scale", Vector2(0.85, 0.85), 0.05).set_ease(Tween.EASE_IN)
+				
+				tween.tween_callback(func(): _check_hits(head_marker.global_position))
+				
+				tween.tween_property(hammer_sprite, "rotation_degrees", 0.0, 0.1).set_ease(Tween.EASE_OUT).set_delay(0.05)
+				tween.parallel().tween_property(hammer_sprite, "scale", Vector2(1.0, 1.0), 0.1).set_ease(Tween.EASE_OUT).set_delay(0.05)
+				tween.finished.connect(func(): striking = false)
 
-func _check_hits():
-	var hit_pos = head_marker.global_position
+func _check_hits(hit_pos):
 	for mole in moles:
 		if mole.is_up:
 			var local_hit = mole.to_local(hit_pos)
