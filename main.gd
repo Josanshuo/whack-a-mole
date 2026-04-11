@@ -27,8 +27,10 @@ var is_counting_down = true
 var customization_ui: CanvasLayer
 var sequence_tween: Tween
 var is_mobile = false
+var is_paused = false
 
 var audio_manager: Node
+var pause_menu: CanvasLayer
 
 func _ready():
 	game_timer.stop()
@@ -101,6 +103,81 @@ func _ready():
 		
 	update_ui()
 	_start_countdown_sequence()
+	_build_pause_menu()
+
+func _build_pause_menu():
+	pause_menu = CanvasLayer.new()
+	pause_menu.layer = 10
+	pause_menu.visible = false
+	add_child(pause_menu)
+	
+	var vp := get_viewport_rect().size
+	
+	# Dimmed background
+	var bg := ColorRect.new()
+	bg.color = Color(0, 0, 0, 0.6)
+	bg.size = vp
+	pause_menu.add_child(bg)
+	
+	# PAUSED label
+	var title := Label.new()
+	title.text = "PAUSED"
+	title.add_theme_font_size_override("font_size", 80)
+	title.add_theme_color_override("font_color", Color(1, 1, 0.3))
+	title.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	title.add_theme_constant_override("outline_size", 10)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.size = Vector2(vp.x, 100)
+	title.position = Vector2(0, vp.y * 0.3)
+	pause_menu.add_child(title)
+	
+	# Resume button
+	var resume_btn := Button.new()
+	resume_btn.text = "RESUME"
+	resume_btn.add_theme_font_size_override("font_size", 48)
+	resume_btn.size = Vector2(260, 70)
+	resume_btn.position = Vector2(vp.x / 2.0 - 130, vp.y * 0.5)
+	resume_btn.pressed.connect(_toggle_pause)
+	pause_menu.add_child(resume_btn)
+	
+	# Quit button
+	var quit_btn := Button.new()
+	quit_btn.text = "QUIT"
+	quit_btn.add_theme_font_size_override("font_size", 48)
+	quit_btn.size = Vector2(260, 70)
+	quit_btn.position = Vector2(vp.x / 2.0 - 130, vp.y * 0.5 + 90)
+	quit_btn.pressed.connect(func(): get_tree().quit())
+	pause_menu.add_child(quit_btn)
+
+func _toggle_pause():
+	if game_over:
+		return
+	is_paused = !is_paused
+	pause_menu.visible = is_paused
+	if is_paused:
+		# During countdown: kill the tween so it freezes cleanly
+		if is_counting_down and sequence_tween:
+			sequence_tween.kill()
+		spawn_timer.stop()
+		if not is_mobile:
+			hammer_sprite.visible = false
+		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+		if audio_manager:
+			audio_manager.stop_bgm()
+	else:
+		# Resuming during countdown: restart from "3" and restore hammer
+		if is_counting_down:
+			if not is_mobile:
+				hammer_sprite.visible = true
+				Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
+			_start_countdown_sequence()
+		else:
+			spawn_timer.start()
+			if not is_mobile:
+				hammer_sprite.visible = true
+				Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
+			if audio_manager:
+				audio_manager.play_bgm()
 
 func _start_countdown_sequence():
 	if sequence_tween:
@@ -158,7 +235,7 @@ func _on_replay_pressed():
 func _process(delta):
 	if not is_mobile:
 		hammer_sprite.global_position = get_global_mouse_position()
-	if not game_over and not is_counting_down:
+	if not game_over and not is_counting_down and not is_paused:
 		time_left -= delta
 		if time_left <= 0:
 			time_left = 0
@@ -166,7 +243,12 @@ func _process(delta):
 		time_label.text = "Time: %.1f" % time_left
 
 func _input(event):
-	if is_counting_down:
+	# ESC toggles pause (ignored during countdown and game over)
+	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		_toggle_pause()
+		return
+	
+	if is_counting_down or is_paused:
 		return
 		
 	var is_click = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
@@ -214,6 +296,7 @@ func _on_mole_whacked():
 
 func update_ui():
 	score_label.text = "Score: " + str(score)
+	time_label.text = "Time: %.1f" % time_left
 
 func _on_spawn_timer_timeout():
 	if not game_over and moles.size() > 0:

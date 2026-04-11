@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://c3xy10"]
 
 [ext_resource type="Script" uid="uid://egqi2hsogmom" path="res://main.gd" id="1_mmain"]
-[ext_resource type="Texture2D" uid="uid://dhone1r5wp8fh" path="res://assets/background.png" id="2_mbg"]
-[ext_resource type="Texture2D" uid="uid://d2qxbr054x0cn" path="res://assets/hammer.png" id="3_hammer"]
+[ext_resource type="Texture2D" uid="uid://cvwpcm3lp8ksk" path="res://assets/background.png" id="2_mbg"]
+[ext_resource type="Texture2D" uid="uid://cf0epr0xqdtks" path="res://assets/hammer.png" id="3_hammer"]
 
 [node name="Main" type="Node2D" unique_id=151302514]
 script = ExtResource("1_mmain")
@@ -43,9 +43,6 @@ position = Vector2(600, 520)
 [node name="UI" type="CanvasLayer" parent="." unique_id=906470234]
 
 [node name="ScoreLabel" type="Label" parent="UI" unique_id=1229937185]
-anchors_preset = 0
-anchor_right = 0.0
-anchor_bottom = 0.0
 offset_left = 20.0
 offset_top = 20.0
 offset_right = 120.0
@@ -68,7 +65,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 32
-text = "Time: 30"
+text = ""
 horizontal_alignment = 2
 
 [node name="GameOverLabel" type="Label" parent="UI" unique_id=991297194]
