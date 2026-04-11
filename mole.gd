@@ -14,6 +14,15 @@ static var frames_loaded = false
 var current_style = 0
 var display_time_multiplier = 1.0
 
+func _get_audio() -> Node:
+	# Walk up to find the AudioManager added by Main
+	var root = get_tree().current_scene
+	if root:
+		for child in root.get_children():
+			if child.get_script() and child.get_script().resource_path == "res://audio_manager.gd":
+				return child
+	return null
+
 func can_spawn() -> bool:
 	if is_up:
 		return false
@@ -63,6 +72,11 @@ func pop_up():
 		# TRANS_BACK provides a fun bouncy cartoon pop-up effect
 		tween.tween_property(mole_sprite.material, "shader_parameter/shift_y", 0.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		
+		# Play pop SFX
+		var audio = _get_audio()
+		if audio:
+			audio.play_pop()
+		
 		# Stay up for a random time (including animation time)
 		timer.wait_time = (randf_range(0.5, 1.5) + 0.3) * display_time_multiplier
 		timer.start()
@@ -87,6 +101,11 @@ func hit():
 		is_up = false
 		cooldown_until = Time.get_ticks_msec() + 2500
 		emit_signal("whacked")
+		
+		# Play whack SFX
+		var audio = _get_audio()
+		if audio:
+			audio.play_whack()
 		
 		if tween:
 			tween.kill()

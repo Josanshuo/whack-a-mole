@@ -28,6 +28,8 @@ var customization_ui: CanvasLayer
 var sequence_tween: Tween
 var is_mobile = false
 
+var audio_manager: Node
+
 func _ready():
 	game_timer.stop()
 	spawn_timer.stop()
@@ -90,6 +92,12 @@ func _ready():
 	if ui_script:
 		customization_ui = ui_script.new()
 		add_child(customization_ui)
+
+	# Instantiate Audio Manager
+	var audio_script = load("res://audio_manager.gd")
+	if audio_script:
+		audio_manager = audio_script.new()
+		add_child(audio_manager)
 		
 	update_ui()
 	_start_countdown_sequence()
@@ -99,13 +107,13 @@ func _start_countdown_sequence():
 		sequence_tween.kill()
 	
 	sequence_tween = create_tween()
-	sequence_tween.tween_callback(func(): _show_countdown_text("3"))
+	sequence_tween.tween_callback(func(): _show_countdown_text("3"); if audio_manager: audio_manager.play_tick())
 	sequence_tween.tween_interval(1.0)
-	sequence_tween.tween_callback(func(): _show_countdown_text("2"))
+	sequence_tween.tween_callback(func(): _show_countdown_text("2"); if audio_manager: audio_manager.play_tick())
 	sequence_tween.tween_interval(1.0)
-	sequence_tween.tween_callback(func(): _show_countdown_text("1"))
+	sequence_tween.tween_callback(func(): _show_countdown_text("1"); if audio_manager: audio_manager.play_tick())
 	sequence_tween.tween_interval(1.0)
-	sequence_tween.tween_callback(func(): _show_countdown_text("GO!"))
+	sequence_tween.tween_callback(func(): _show_countdown_text("GO!"); if audio_manager: audio_manager.play_go())
 	sequence_tween.tween_interval(0.8)
 	sequence_tween.tween_callback(_on_countdown_finished)
 
@@ -141,6 +149,8 @@ func _on_countdown_finished():
 	countdown_label.visible = false
 	is_counting_down = false
 	spawn_timer.start()
+	if audio_manager:
+		audio_manager.play_bgm()
 
 func _on_replay_pressed():
 	get_tree().reload_current_scene()
@@ -181,13 +191,17 @@ func _input(event):
 				tween.finished.connect(func(): striking = false)
 
 func _check_hits(hit_pos):
+	var hit_something := false
 	for mole in moles:
 		if mole.is_up:
 			var local_hit = mole.to_local(hit_pos)
 			# Rect2(x, y, width, height) expanding upwards to cover the head/hat and horizontally to cover the body
 			if Rect2(-80, -140, 160, 170).has_point(local_hit):
 				mole.hit()
+				hit_something = true
 				break
+	if not hit_something and audio_manager:
+		audio_manager.play_miss()
 
 func _on_mole_whacked():
 	if not game_over:
@@ -223,6 +237,8 @@ func _on_game_timer_timeout():
 	spawn_timer.stop()
 	time_label.text = "Time: 0.0"
 	game_over_label.visible = true
+	if audio_manager:
+		audio_manager.play_game_over()
 	
 	if score > high_score:
 		high_score = score
