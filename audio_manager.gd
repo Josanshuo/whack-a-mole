@@ -250,34 +250,57 @@ func _make_player(stream: AudioStream, volume_db: float) -> AudioStreamPlayer:
 #  Convenience API
 # ──────────────────────────────────────────────
 
+var bgm_enabled: bool = true
+var sfx_enabled: bool = true
+
 func play_bgm():
-	if not player_bgm.playing:
+	if bgm_enabled and not player_bgm.playing:
 		player_bgm.play()
 
 func stop_bgm():
 	player_bgm.stop()
 
 func play_whack():
+	if not sfx_enabled: return
 	player_whack.stop()
 	player_whack.play()
 
 func play_pop():
+	if not sfx_enabled: return
 	player_pop.stop()
 	player_pop.play()
 
 func play_tick():
+	if not sfx_enabled: return
 	player_tick.stop()
 	player_tick.play()
 
 func play_go():
+	if not sfx_enabled: return
 	player_go.stop()
 	player_go.play()
 
 func play_game_over():
 	stop_bgm()
+	if not sfx_enabled: return
 	player_game_over.stop()
 	player_game_over.play()
 
 func play_miss():
+	if not sfx_enabled: return
 	player_miss.stop()
 	player_miss.play()
+
+# ──────────────────────────────────────────────
+#  Toggle API (returns new state as bool)
+# ──────────────────────────────────────────────
+
+func toggle_bgm() -> bool:
+	bgm_enabled = !bgm_enabled
+	if not bgm_enabled:
+		stop_bgm()
+	return bgm_enabled
+
+func toggle_sfx() -> bool:
+	sfx_enabled = !sfx_enabled
+	return sfx_enabled

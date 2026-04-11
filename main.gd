@@ -31,6 +31,8 @@ var is_paused = false
 
 var audio_manager: Node
 var pause_menu: CanvasLayer
+var bgm_toggle_btn: Button
+var sfx_toggle_btn: Button
 
 func _ready():
 	game_timer.stop()
@@ -112,6 +114,11 @@ func _build_pause_menu():
 	add_child(pause_menu)
 	
 	var vp := get_viewport_rect().size
+	var cx := vp.x / 2.0
+	var btn_w := 300.0
+	var btn_h := 65.0
+	var start_y := vp.y * 0.42
+	var gap := 78.0
 	
 	# Dimmed background
 	var bg := ColorRect.new()
@@ -128,26 +135,57 @@ func _build_pause_menu():
 	title.add_theme_constant_override("outline_size", 10)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.size = Vector2(vp.x, 100)
-	title.position = Vector2(0, vp.y * 0.3)
+	title.position = Vector2(0, vp.y * 0.28)
 	pause_menu.add_child(title)
 	
-	# Resume button
-	var resume_btn := Button.new()
-	resume_btn.text = "RESUME"
-	resume_btn.add_theme_font_size_override("font_size", 48)
-	resume_btn.size = Vector2(260, 70)
-	resume_btn.position = Vector2(vp.x / 2.0 - 130, vp.y * 0.5)
+	# Resume
+	var resume_btn := _make_pause_btn("RESUME", cx, start_y, btn_w, btn_h)
 	resume_btn.pressed.connect(_toggle_pause)
 	pause_menu.add_child(resume_btn)
 	
-	# Quit button
-	var quit_btn := Button.new()
-	quit_btn.text = "QUIT"
-	quit_btn.add_theme_font_size_override("font_size", 48)
-	quit_btn.size = Vector2(260, 70)
-	quit_btn.position = Vector2(vp.x / 2.0 - 130, vp.y * 0.5 + 90)
+	# BGM toggle
+	bgm_toggle_btn = _make_pause_btn("", cx, start_y + gap, btn_w, btn_h)
+	bgm_toggle_btn.pressed.connect(_on_bgm_toggle_pressed)
+	pause_menu.add_child(bgm_toggle_btn)
+	
+	# SFX toggle
+	sfx_toggle_btn = _make_pause_btn("", cx, start_y + gap * 2, btn_w, btn_h)
+	sfx_toggle_btn.pressed.connect(_on_sfx_toggle_pressed)
+	pause_menu.add_child(sfx_toggle_btn)
+	
+	# Quit
+	var quit_btn := _make_pause_btn("QUIT", cx, start_y + gap * 3, btn_w, btn_h)
 	quit_btn.pressed.connect(func(): get_tree().quit())
 	pause_menu.add_child(quit_btn)
+	
+	_update_audio_btn_labels()
+
+func _make_pause_btn(label: String, cx: float, y: float, w: float, h: float) -> Button:
+	var btn := Button.new()
+	btn.text = label
+	btn.add_theme_font_size_override("font_size", 40)
+	btn.size = Vector2(w, h)
+	btn.position = Vector2(cx - w / 2.0, y)
+	return btn
+
+func _update_audio_btn_labels():
+	if not audio_manager:
+		return
+	bgm_toggle_btn.text = "BGM: " + ("ON" if audio_manager.bgm_enabled else "OFF")
+	sfx_toggle_btn.text = "SFX: " + ("ON" if audio_manager.sfx_enabled else "OFF")
+
+func _on_bgm_toggle_pressed():
+	if audio_manager:
+		audio_manager.toggle_bgm()
+		# Only start playing if the game is actively running (not paused)
+		if audio_manager.bgm_enabled and not is_paused:
+			audio_manager.play_bgm()
+		_update_audio_btn_labels()
+
+func _on_sfx_toggle_pressed():
+	if audio_manager:
+		audio_manager.toggle_sfx()
+		_update_audio_btn_labels()
 
 func _toggle_pause():
 	if game_over:
